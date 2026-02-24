@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RONDA PARIS 2 — Sistem Jaga Malam</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Share+Tech+Mono&family=Barlow:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-deep:    #f0f4f8;
+            --bg-base:    #e8edf3;
+            --bg-card:    #ffffff;
+            --bg-inset:   #f5f7fa;
+            --amber:      #c17f24;
+            --amber-dim:  #e8a020;
+            --amber-glow: rgba(193,127,36,0.12);
+            --green-ok:   #18924a;
+            --red-alert:  #d63031;
+            --text-main:  #1a2332;
+            --text-dim:   #7a8a9a;
+            --text-mono:  #4a6080;
+            --border:     rgba(193,127,36,0.25);
+            --border-dim: rgba(0,0,0,0.08);
+            --shadow-amber: 0 4px 20px rgba(193,127,36,0.12);
+            --r: 4px;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Barlow', sans-serif;
+            background: var(--bg-deep);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Subtle dot pattern overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: radial-gradient(circle, rgba(0,0,0,0.06) 1px, transparent 1px);
+            background-size: 28px 28px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Soft light rays */
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse at 20% 0%, rgba(255,220,130,0.18) 0%, transparent 55%),
+                radial-gradient(ellipse at 80% 100%, rgba(180,210,255,0.15) 0%, transparent 55%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ======= WELCOME SCREEN ======= */
+        #welcomeScreen {
+            position: fixed; inset: 0;
+            background: linear-gradient(145deg, #ffffff 0%, #f0f4f8 60%, #e8edf3 100%);
+            z-index: 9999;
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            text-align: center; padding: 20px;
+            transition: opacity 0.8s ease;
+        }
+
+        .welcome-badge {
+            width: 90px; height: 90px;
+            border: 2px solid var(--amber);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2.5rem;
+            box-shadow: 0 0 0 8px rgba(232,160,32,0.06), 0 0 40px rgba(232,160,32,0.2);
+            margin-bottom: 32px;
+            animation: badge-pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes badge-pulse {
+            0%, 100% { box-shadow: 0 0 0 8px rgba(232,160,32,0.06), 0 0 40px rgba(232,160,32,0.2); }
+            50% { box-shadow: 0 0 0 16px rgba(232,160,32,0.02), 0 0 60px rgba(232,160,32,0.35); }
+        }
+
+        .welcome-eyebrow {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.75rem;
+            letter-spacing: 4px;
+            color: var(--amber);
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .welcome-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(3.5rem, 10vw, 6rem);
+            letter-spacing: 6px;
+            line-height: 1;
+            color: #1a2332;
+            text-shadow: 0 4px 24px rgba(193,127,36,0.2);
+            margin-bottom: 8px;
+        }
+
+        .welcome-sub {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(1.2rem, 4vw, 2rem);
+            letter-spacing: 4px;
+            color: var(--amber);
+            margin-bottom: 28px;
+        }
+
+        .welcome-divider {
+            width: 80px; height: 1px;
+            background: linear-gradient(90deg, transparent, var(--amber), transparent);
+            margin: 0 auto 28px;
+        }
+
+        .welcome-msg {
+            font-size: 0.95rem; line-height: 1.8;
+            color: var(--text-dim); max-width: 420px;
+            margin-bottom: 8px;
+        }
+
+        .welcome-hero {
+            font-size: 1.15rem; font-weight: 700;
+            color: var(--amber); letter-spacing: 1px;
+            margin-bottom: 40px;
+        }
+
+        .btn-enter {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.2rem; letter-spacing: 4px;
+            padding: 14px 50px;
+            background: transparent;
+            color: var(--amber);
+            border: 1px solid var(--amber);
+            border-radius: var(--r);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: color 0.3s, box-shadow 0.3s;
+        }
+
+        .btn-enter::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: var(--amber);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: -1;
+        }
+
+        .btn-enter:hover::before { transform: scaleX(1); }
+        .btn-enter:hover { color: var(--bg-deep); box-shadow: 0 0 30px rgba(232,160,32,0.4); }
+
+        .corner { position: absolute; width: 20px; height: 20px; }
+        .corner-tl { top: 8px; left: 8px; border-top: 1px solid var(--amber); border-left: 1px solid var(--amber); }
+        .corner-tr { top: 8px; right: 8px; border-top: 1px solid var(--amber); border-right: 1px solid var(--amber); }
+        .corner-bl { bottom: 8px; left: 8px; border-bottom: 1px solid var(--amber); border-left: 1px solid var(--amber); }
+        .corner-br { bottom: 8px; right: 8px; border-bottom: 1px solid var(--amber); border-right: 1px solid var(--amber); }
+
+        .header-status {
+            display: flex; align-items: center; gap: 8px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.7rem; color: var(--text-dim); letter-spacing: 1px;
+        }
+
+        .status-dot {
+            width: 7px; height: 7px;
+            border-radius: 50%;
+            background: var(--green-ok);
+            box-shadow: 0 0 8px var(--green-ok);
+            animation: blink 2s ease-in-out infinite;
+        }
+
+        .empty-state {
+            text-align: center; padding: 60px 20px;
+        }
+
+        .empty-state-icon { font-size: 2.5rem; margin-bottom: 16px; opacity: 0.2; }
+
+        .empty-state-text {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.75rem; color: var(--text-dim); letter-spacing: 2px;
+        }
+
+        /* ======= MAIN APP ======= */
+        #mainApp { display: none; opacity: 0; transition: opacity 0.6s ease; position: relative; z-index: 1; }
+
+        /* Header */
+        header {
+            background: rgba(255,255,255,0.95);
+            border-bottom: 1px solid var(--border-dim);
+            padding: 0 24px;
+            position: sticky; top: 0; z-index: 100;
+            display: flex; align-items: center; justify-content: space-between;
+            backdrop-filter: blur(8px);
+            height: 64px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+        }
+
+        .header-left { display: flex; align-items: center; gap: 16px; }
+
+        .header-icon {
+            width: 38px; height: 38px;
+            border: 1px solid var(--amber);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.1rem;
+            box-shadow: 0 0 12px rgba(232,160,32,0.2);
+        }
+
+        .header-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.6rem; letter-spacing: 4px;
+            color: #fff;
+            line-height: 1;
+        }
+
+        .header-sub {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.65rem;
+            color: var(--amber);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .header-status {
+            display: flex; align-items: center; gap: 8px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.7rem; color: var(--text-dim); letter-spacing: 1px;
+        }
+
+        .status-dot {
+            width: 7px; height: 7px;
+            border-radius: 50%;
+            background: var(--green-ok);
+            box-shadow: 0 0 8px var(--green-ok);
+            animation: blink 2s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* Main Layout */
+        main {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 20px;
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 960px) {
+            main { grid-template-columns: 1fr; }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-dim);
+            border-radius: var(--r);
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+        }
+
+        .card-header {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border-dim);
+            display: flex; align-items: center; gap: 10px;
+            background: #fafbfc;
+        }
+
+        .card-header-icon {
+            font-size: 0.85rem;
+            color: var(--amber);
+        }
+
+        .card-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1rem;
+            letter-spacing: 3px;
+            color: var(--text-main);
+        }
+
+        .card-body { padding: 20px; }
+
+        /* Form */
+        .form-group { margin-bottom: 16px; }
+
+        .form-label {
+            display: flex; align-items: center; gap: 6px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.68rem; letter-spacing: 2px;
+            color: var(--text-dim); text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 9px 12px;
+            background: #f8f9fb;
+            border: 1px solid rgba(0,0,0,0.12);
+            border-radius: var(--r);
+            color: var(--text-main);
+            font-family: 'Barlow', sans-serif;
+            font-size: 0.9rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--amber-dim);
+            box-shadow: 0 0 0 3px rgba(193,127,36,0.1);
+        }
+
+        .form-input::placeholder { color: #b0bec8; }
+
+        /* Team rows */
+        #teamContainer { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
+
+        .team-row {
+            display: grid;
+            grid-template-columns: 1fr 90px 32px;
+            gap: 6px;
+            align-items: center;
+            animation: slideDown 0.25s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .team-row .form-input { padding: 8px 10px; font-size: 0.85rem; }
+
+        .btn-remove {
+            width: 32px; height: 32px;
+            background: rgba(232,69,60,0.15);
+            border: 1px solid rgba(232,69,60,0.2);
+            border-radius: var(--r);
+            color: var(--red-alert);
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.85rem;
+            transition: background 0.2s;
+        }
+
+        .btn-remove:hover { background: rgba(232,69,60,0.35); }
+
+        .btn-add-row {
+            width: 100%; padding: 7px;
+            background: transparent;
+            border: 1px dashed var(--border);
+            border-radius: var(--r);
+            color: var(--amber);
+            cursor: pointer;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.75rem; letter-spacing: 2px;
+            transition: background 0.2s, border-color 0.2s;
+        }
+
+        .btn-add-row:hover { background: var(--amber-glow); border-color: var(--amber); border-style: solid; }
+
+        /* Canvas */
+        .canvas-wrap {
+            position: relative;
+            background: #fff;
+            border-radius: var(--r);
+            overflow: hidden;
+            cursor: crosshair;
+            border: 1px solid var(--border-dim);
+        }
+
+        canvas { display: block; width: 100%; height: 110px; }
+
+        .canvas-hint {
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            color: #bbb; font-size: 0.8rem;
+            pointer-events: none;
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        /* Action Buttons */
+        .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 20px; }
+
+        .btn {
+            padding: 11px;
+            border: none; border-radius: var(--r);
+            cursor: pointer;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 0.95rem; letter-spacing: 2px;
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+            transition: transform 0.15s, box-shadow 0.2s, opacity 0.2s;
+        }
+
+        .btn:active { transform: scale(0.97); }
+
+        .btn-save {
+            grid-column: span 2;
+            background: var(--amber);
+            color: var(--bg-deep);
+            box-shadow: 0 4px 20px rgba(232,160,32,0.25);
+        }
+
+        .btn-save:hover { box-shadow: 0 4px 30px rgba(232,160,32,0.45); }
+
+        .btn-pdf {
+            background: var(--bg-inset);
+            border: 1px solid rgba(232,69,60,0.3);
+            color: var(--red-alert);
+        }
+
+        .btn-pdf:hover { background: rgba(232,69,60,0.1); border-color: var(--red-alert); }
+
+        .btn-excel {
+            background: var(--bg-inset);
+            border: 1px solid rgba(62,207,106,0.3);
+            color: var(--green-ok);
+        }
+
+        .btn-excel:hover { background: rgba(62,207,106,0.1); border-color: var(--green-ok); }
+
+        .btn-clear {
+            background: #f5f7fa;
+            border: 1px solid rgba(0,0,0,0.1);
+            color: var(--text-dim);
+            font-size: 0.75rem;
+            padding: 6px;
+            margin-top: 5px;
+            width: 100%;
+        }
+
+        .btn-clear:hover { color: var(--text-main); border-color: #aaa; background: #eee; }
+
+        .btn-logout {
+            grid-column: span 2;
+            background: transparent;
+            border: 1px solid rgba(0,0,0,0.1);
+            color: var(--text-dim);
+            font-size: 0.8rem;
+        }
+
+        .btn-logout:hover { border-color: #aaa; color: var(--text-main); }
+
+        .stats-bar {
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            gap: 1px;
+            background: var(--border-dim);
+            border-bottom: 1px solid var(--border-dim);
+        }
+
+        .stat-item {
+            padding: 14px 16px;
+            background: #fffdf8;
+            text-align: center;
+        }
+
+        .stat-val {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.6rem; letter-spacing: 2px;
+            color: var(--amber);
+            line-height: 1;
+        }
+
+        .stat-lbl {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.6rem; letter-spacing: 2px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+
+        /* Table */
+        .table-wrap { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        thead tr {
+            background: #f5f7fa;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            padding: 10px 14px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.65rem; letter-spacing: 2px;
+            color: var(--amber);
+            text-transform: uppercase;
+            font-weight: 400;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 11px 14px;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            color: var(--text-main);
+            vertical-align: middle;
+        }
+
+        tr:hover td { background: rgba(193,127,36,0.03); }
+
+        tr.group-first td:first-child {
+            border-left: 2px solid var(--amber);
+        }
+
+        .date-cell {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.75rem; color: var(--amber);
+            white-space: nowrap;
+        }
+
+        .name-cell { font-weight: 600; }
+
+        .blok-cell {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--text-mono);
+        }
+
+        .money-cell {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--green-ok);
+            white-space: nowrap;
+        }
+
+        .ket-cell { color: var(--text-dim); font-size: 0.82rem; }
+
+        .row-actions { display: flex; flex-direction: column; gap: 5px; }
+
+        .act-btn {
+            padding: 4px 10px;
+            border-radius: 3px;
+            border: 1px solid;
+            font-size: 0.68rem;
+            letter-spacing: 1px;
+            cursor: pointer;
+            font-family: 'Share Tech Mono', monospace;
+            transition: 0.2s;
+        }
+
+        .act-paraf {
+            background: rgba(232,160,32,0.08);
+            border-color: rgba(232,160,32,0.3);
+            color: var(--amber);
+        }
+
+        .act-paraf:hover { background: rgba(232,160,32,0.2); }
+
+        .act-del {
+            background: rgba(232,69,60,0.06);
+            border-color: rgba(232,69,60,0.2);
+            color: var(--red-alert);
+        }
+
+        .act-del:hover { background: rgba(232,69,60,0.2); }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center; padding: 60px 20px;
+        }
+
+        .empty-state-icon { font-size: 2.5rem; margin-bottom: 16px; opacity: 0.3; }
+
+        .empty-state-text {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.75rem; color: var(--text-dim); letter-spacing: 2px;
+        }
+
+        /* Toast */
+        #toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+
+        .toast {
+            padding: 10px 16px;
+            border-radius: var(--r);
+            background: #ffffff;
+            border: 1px solid rgba(0,0,0,0.1);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.8rem; letter-spacing: 1px;
+            color: var(--text-main);
+            border-left: 3px solid var(--amber);
+            animation: toastIn 0.3s ease;
+            max-width: 300px;
+        }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Modal */
+        .modal {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 200; justify-content: center; align-items: center;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal.active { display: flex; }
+
+        .modal-box {
+            background: #ffffff;
+            border: 1px solid rgba(0,0,0,0.12);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            border-radius: var(--r);
+            padding: 24px;
+            text-align: center;
+            max-width: 90%;
+            position: relative;
+        }
+
+        .modal-box h3 {
+            font-family: 'Bebas Neue', sans-serif;
+            letter-spacing: 3px; color: var(--amber);
+            margin-bottom: 16px; font-size: 1rem;
+        }
+
+        .modal-box img { max-width: 100%; border: 1px solid #ddd; border-radius: 3px; }
+
+        .modal-close {
+            margin-top: 16px;
+            width: 100%; padding: 9px;
+            background: transparent;
+            border: 1px solid rgba(0,0,0,0.12);
+            border-radius: var(--r);
+            color: var(--text-dim);
+            cursor: pointer;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.75rem; letter-spacing: 2px;
+        }
+
+        .modal-close:hover { color: var(--text-main); border-color: var(--text-dim); }
+
+        /* Clock */
+        #liveClock {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--text-dim);
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- WELCOME SCREEN -->
+<div id="welcomeScreen">
+    <div class="corner corner-tl"></div>
+    <div class="corner corner-tr"></div>
+    <div class="corner corner-bl"></div>
+    <div class="corner corner-br"></div>
+
+    <div class="welcome-badge">🛡️</div>
+
+    <p class="welcome-eyebrow">// SISTEM JAGA MALAM //</p>
+    <div class="welcome-title">RONDA</div>
+    <div class="welcome-sub">PARIS 2</div>
+    <div class="welcome-divider"></div>
+
+    <p class="welcome-msg">Terimakasih sudah membuka aplikasi ini.</p>
+    <p class="welcome-hero">ANDA SEORANG PAHLAWAN PERUM PARIS 2</p>
+
+    <button class="btn-enter" onclick="enterApp()">MASUK APLIKASI</button>
+</div>
+
+<!-- MAIN APP -->
+<header id="mainHeader">
+    <div class="header-left">
+        <div class="header-icon">🛡️</div>
+        <div>
+            <div class="header-title">RONDA PARIS 2</div>
+            <div class="header-sub">Sistem Jaga Malam — Detail Per Orang</div>
+        </div>
+    </div>
+    <div class="header-status">
+        <div class="status-dot"></div>
+        AKTIF &nbsp;|&nbsp; <span id="liveClock">--:--:--</span>
+    </div>
+</header>
+
+<main id="mainApp">
+    <!-- LEFT: Form -->
+    <div>
+        <div class="card">
+            <div class="card-header">
+                <span class="card-header-icon">✦</span>
+                <span class="card-title">Input Tim Jaga</span>
+            </div>
+            <div class="card-body">
+
+                <div class="form-group">
+                    <label class="form-label">📅 Tanggal Jaga</label>
+                    <input type="date" id="tanggal" class="form-input" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">👤 Daftar Petugas</label>
+                    <div id="teamContainer"></div>
+                    <button type="button" class="btn-add-row" onclick="tambahBarisPetugas()">+ TAMBAH PETUGAS</button>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">💰 Total Konsumsi (Rp)</label>
+                    <input type="number" id="uang" class="form-input" placeholder="0" min="0">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">📋 Keterangan Kejadian</label>
+                    <input type="text" id="ket" class="form-input" placeholder="Kondisi aman / gangguan...">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">✍️ Paraf Ketua Tim</label>
+                    <div class="canvas-wrap">
+                        <div class="canvas-hint" id="canvasHint">tanda tangan di sini</div>
+                        <canvas id="ttd" height="110"></canvas>
+                    </div>
+                    <button type="button" class="btn btn-clear" onclick="hapusTTD()">HAPUS PARAF</button>
+                </div>
+
+                <div class="actions">
+                    <button type="button" class="btn btn-save" onclick="simpan()">💾 SIMPAN DATA</button>
+                    <button type="button" class="btn btn-pdf" onclick="pdf()">📄 PDF</button>
+                    <button type="button" class="btn btn-excel" onclick="excel()">📊 EXCEL</button>
+                    <button type="button" class="btn btn-logout" onclick="logout()">🚪 LOGOUT</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT: Table -->
+    <div>
+        <div class="card">
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <div class="stat-val" id="statSesi">0</div>
+                    <div class="stat-lbl">Total Sesi</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-val" id="statPetugas">0</div>
+                    <div class="stat-lbl">Total Petugas</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-val" id="statBulan">0</div>
+                    <div class="stat-lbl">Sesi Bulan Ini</div>
+                </div>
+            </div>
+
+            <div class="card-header">
+                <span class="card-header-icon">◈</span>
+                <span class="card-title">Riwayat Ronda</span>
+            </div>
+
+            <div class="table-wrap">
+                <table id="tabel">
+                    <thead>
+                        <tr>
+                            <th>Tanggal</th>
+                            <th>Nama</th>
+                            <th>Blok</th>
+                            <th>Konsumsi</th>
+                            <th>Keterangan</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody"></tbody>
+                </table>
+                <div id="emptyState" class="empty-state" style="display:none;">
+                    <div class="empty-state-icon">🛡️</div>
+                    <div class="empty-state-text">BELUM ADA DATA RONDA</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Modal Paraf -->
+<div class="modal" id="modalParaf">
+    <div class="modal-box">
+        <h3>BUKTI PARAF</h3>
+        <img id="imgParaf" src="" alt="Paraf">
+        <button class="modal-close" onclick="tutupModal()">TUTUP</button>
+    </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script>
+    let data = JSON.parse(localStorage.getItem("ronda") || "[]");
+    let canvas, ctx, isDrawing = false, hasSigned = false;
+
+    // Clock
+    setInterval(() => {
+        const el = document.getElementById('liveClock');
+        if (el) el.textContent = new Date().toLocaleTimeString('id-ID');
+    }, 1000);
+
+    window.onload = () => {
+        document.getElementById('tanggal').valueAsDate = new Date();
+        tambahBarisPetugasInit();
+    };
+
+    function tambahBarisPetugasInit() {
+        const container = document.getElementById('teamContainer');
+        container.innerHTML = '';
+        const div = document.createElement('div');
+        div.className = 'team-row';
+        div.innerHTML = rowHTML();
+        container.appendChild(div);
+    }
+
+    function rowHTML() {
+        return `
+            <input type="text" class="form-input nama-petugas" placeholder="Nama Petugas">
+            <input type="text" class="form-input blok-petugas" placeholder="Blok">
+            <button type="button" class="btn-remove" onclick="hapusBaris(this)" title="Hapus">✕</button>
+        `;
+    }
+
+    function tambahBarisPetugas() {
+        const container = document.getElementById('teamContainer');
+        const div = document.createElement('div');
+        div.className = 'team-row';
+        div.innerHTML = rowHTML();
+        container.appendChild(div);
+        div.querySelector('.nama-petugas').focus();
+    }
+
+    function hapusBaris(btn) {
+        const container = document.getElementById('teamContainer');
+        if (container.children.length > 1) {
+            btn.parentElement.remove();
+        } else {
+            showToast("⚠ Minimal 1 petugas diperlukan", "error");
+        }
+    }
+
+    function enterApp() {
+        const welcome = document.getElementById('welcomeScreen');
+        const mainApp = document.getElementById('mainApp');
+        welcome.style.opacity = '0';
+        setTimeout(() => {
+            welcome.style.display = 'none';
+            mainApp.style.display = 'grid';
+            setTimeout(() => {
+                mainApp.style.opacity = '1';
+                setupCanvas();
+                tampil();
+            }, 50);
+        }, 800);
+    }
+
+    function setupCanvas() {
+        canvas = document.getElementById("ttd");
+        if (!canvas) return;
+        ctx = canvas.getContext("2d");
+        ctx.lineWidth = 2.5;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.strokeStyle = "#000";
+
+        const resize = () => { if (canvas.parentElement) canvas.width = canvas.parentElement.offsetWidth; };
+        resize();
+        window.addEventListener('resize', resize);
+
+        canvas.onmousedown = e => { isDrawing = true; hasSigned = true; document.getElementById('canvasHint').style.display = 'none'; ctx.beginPath(); ctx.moveTo(e.offsetX, e.offsetY); };
+        canvas.onmousemove = e => { if (isDrawing) { ctx.lineTo(e.offsetX, e.offsetY); ctx.stroke(); } };
+        canvas.onmouseup = () => { isDrawing = false; ctx.closePath(); };
+        canvas.ontouchstart = e => { e.preventDefault(); isDrawing = true; hasSigned = true; document.getElementById('canvasHint').style.display = 'none'; const t = e.touches[0]; const r = canvas.getBoundingClientRect(); ctx.beginPath(); ctx.moveTo(t.clientX - r.left, t.clientY - r.top); };
+        canvas.ontouchmove = e => { e.preventDefault(); if (!isDrawing) return; const t = e.touches[0]; const r = canvas.getBoundingClientRect(); ctx.lineTo(t.clientX - r.left, t.clientY - r.top); ctx.stroke(); };
+        canvas.ontouchend = () => { isDrawing = false; };
+    }
+
+    function hapusTTD() {
+        if (ctx) { ctx.clearRect(0, 0, canvas.width, canvas.height); hasSigned = false; document.getElementById('canvasHint').style.display = 'block'; }
+    }
+
+    function simpan() {
+        const tanggal = document.getElementById("tanggal").value;
+        const uang = document.getElementById("uang").value;
+        const ket = document.getElementById("ket").value;
+        if (!tanggal) return showToast("⚠ Tanggal wajib diisi!", "error");
+
+        const rows = document.querySelectorAll('.team-row');
+        let listNama = [], listBlok = [];
+        rows.forEach(row => {
+            const nama = row.querySelector('.nama-petugas').value.trim();
+            const blok = row.querySelector('.blok-petugas').value.trim();
+            if (nama) { listNama.push(nama); listBlok.push(blok || "-"); }
+        });
+        if (listNama.length === 0) return showToast("⚠ Masukkan minimal 1 nama petugas!", "error");
+
+        if (!hasSigned && !confirm("Anda belum melakukan paraf. Lanjutkan simpan?")) return;
+
+        data.unshift({ id: Date.now(), tanggal, nama: listNama.join(", "), blok: listBlok.join(", "), uang, ket, gambar: canvas.toDataURL() });
+        localStorage.setItem("ronda", JSON.stringify(data));
+
+        document.getElementById('uang').value = "";
+        document.getElementById('ket').value = "";
+        tambahBarisPetugasInit();
+        hapusTTD();
+        tampil();
+        showToast("✓ Data tim berhasil disimpan!", "success");
+    }
+
+    function tampil() {
+        const tbody = document.getElementById("tbody");
+        const empty = document.getElementById("emptyState");
+        tbody.innerHTML = "";
+
+        if (data.length === 0) { empty.style.display = 'block'; updateStats(); return; }
+        empty.style.display = 'none';
+
+        data.forEach((d, index) => {
+            const arrNama = d.nama.split(", ");
+            const arrBlok = d.blok.split(", ");
+            const n = arrNama.length;
+            const fmt = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(d.uang || 0);
+            const fDate = new Date(d.tanggal).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+
+            arrNama.forEach((nama, i) => {
+                const tr = document.createElement("tr");
+                if (i === 0) {
+                    tr.classList.add('group-first');
+                    tr.innerHTML = `
+                        <td rowspan="${n}" class="date-cell">${fDate}</td>
+                        <td class="name-cell">${nama}</td>
+                        <td class="blok-cell">${arrBlok[i] || '-'}</td>
+                        <td rowspan="${n}" class="money-cell">${fmt}</td>
+                        <td rowspan="${n}" class="ket-cell">${d.ket || '-'}</td>
+                        <td rowspan="${n}">
+                            <div class="row-actions">
+                                <button class="act-btn act-paraf" onclick="lihatParaf(${index})">PARAF</button>
+                                <button class="act-btn act-del" onclick="hapusData(${index})">HAPUS</button>
+                            </div>
+                        </td>`;
+                } else {
+                    tr.innerHTML = `
+                        <td class="name-cell">${nama}</td>
+                        <td class="blok-cell">${arrBlok[i] || '-'}</td>`;
+                }
+                tbody.appendChild(tr);
+            });
+        });
+
+        updateStats();
+    }
+
+    function updateStats() {
+        const totalPetugas = data.reduce((s, d) => s + d.nama.split(", ").length, 0);
+        const thisMonth = new Date().getMonth();
+        const thisYear = new Date().getFullYear();
+        const sesiIni = data.filter(d => {
+            const dd = new Date(d.tanggal);
+            return dd.getMonth() === thisMonth && dd.getFullYear() === thisYear;
+        }).length;
+        document.getElementById('statSesi').textContent = data.length;
+        document.getElementById('statPetugas').textContent = totalPetugas;
+        document.getElementById('statBulan').textContent = sesiIni;
+    }
+
+    function hapusData(index) {
+        if (confirm("Hapus data tim ini?")) {
+            data.splice(index, 1);
+            localStorage.setItem("ronda", JSON.stringify(data));
+            tampil();
+            showToast("✓ Data dihapus.", "warn");
+        }
+    }
+
+    function lihatParaf(index) {
+        document.getElementById('imgParaf').src = data[index].gambar;
+        document.getElementById('modalParaf').classList.add('active');
+    }
+
+    function tutupModal() { document.getElementById('modalParaf').classList.remove('active'); }
+
+    function pdf() {
+        if (data.length === 0) return showToast("⚠ Tidak ada data.", "error");
+        if (!window.jspdf) return alert("Error: Library PDF belum termuat.");
+        try {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            doc.setFontSize(16); doc.setTextColor(0, 51, 102);
+            doc.text("LAPORAN RONDA PARIS 2", 105, 15, null, null, "center");
+            doc.setFontSize(9); doc.setTextColor(100);
+            doc.text(`Dicetak: ${new Date().toLocaleString('id-ID')}`, 105, 22, null, null, "center");
+            let y = 30;
+            doc.setFillColor(240, 240, 240); doc.rect(10, y, 190, 8, 'F');
+            doc.setFontSize(9); doc.setTextColor(0); doc.setFont("helvetica", "bold");
+            doc.text("TANGGAL", 12, y+6); doc.text("PETUGAS & BLOK", 45, y+6);
+            doc.text("KONSUMSI", 150, y+6); doc.text("KET", 175, y+6);
+            y += 10;
+            doc.setFont("helvetica", "normal"); doc.setFontSize(8);
+            data.forEach(d => {
+                if (y > 270) { doc.addPage(); y = 20; }
+                const tgl = new Date(d.tanggal).toLocaleDateString('id-ID');
+                const uang = "Rp " + (d.uang || 0);
+                const ket = (d.ket || "-").substring(0, 14);
+                const names = d.nama.split(", "); const blocks = d.blok.split(", ");
+                doc.setFont("helvetica", "bold"); doc.text(tgl, 12, y+4); doc.text(uang, 150, y+4); doc.text(ket, 175, y+4); doc.setFont("helvetica", "normal");
+                let ly = y+4;
+                names.forEach((n, idx) => { doc.text(`- ${n} (${blocks[idx] || '-'})`, 45, ly); ly += 4; });
+                const gh = (names.length * 4) + 5; doc.setDrawColor(200); doc.line(10, y+gh, 200, y+gh); y += gh + 2;
+            });
+            doc.save("Laporan_Ronda_Paris2.pdf");
+            showToast("✓ PDF berhasil diunduh.", "success");
+        } catch (e) { alert("Error PDF: " + e.message); }
+    }
+
+    function excel() {
+        if (data.length === 0) return showToast("⚠ Tidak ada data.", "error");
+        let csv = "\uFEFFTanggal,Nama,Blok,Konsumsi,Keterangan\n";
+        data.forEach(d => {
+            const names = d.nama.split(", "); const blocks = d.blok.split(", ");
+            names.forEach((n, i) => {
+                const tgl = new Date(d.tanggal).toLocaleDateString('id-ID');
+                csv += `"${tgl}","${n}","${blocks[i]||''}","${d.uang||0}","${(d.ket||'-').replace(/"/g,'""')}"\n`;
+            });
+        });
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a"); a.href = url; a.download = "Riwayat_Ronda_Paris2.csv";
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        showToast("✓ Excel (CSV) berhasil diunduh.", "success");
+    }
+
+    function logout() { if (confirm("Keluar aplikasi?")) location.reload(); }
+
+    function showToast(msg, type) {
+        const div = document.createElement('div');
+        div.className = 'toast';
+        const colors = { error: '#e8453c', success: '#3ecf6a', warn: '#e8a020' };
+        div.style.borderLeftColor = colors[type] || colors.warn;
+        div.textContent = msg;
+        document.getElementById('toast-container').appendChild(div);
+        setTimeout(() => div.remove(), 3200);
+    }
+</script>
+</body>
+</html>
